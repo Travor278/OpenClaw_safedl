@@ -1,0 +1,28 @@
+# OS cruft
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and temp files
+*.log
+*.tmp
+*.bak
+tmp/
+temp/
+artifacts/
+output/
+outputs/
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Local editor metadata
+.idea/
