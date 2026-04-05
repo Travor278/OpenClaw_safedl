@@ -180,3 +180,118 @@ This repository is MIT-licensed. Some installer files are vendored from upstream
 - Prefer PPTX-specific workflows over generic shell or filesystem MCP servers
 - Run a harmless smoke test after every major sandbox or permissions change
 - Re-verify provenance before upgrading OpenClaw or replacing the pinned installers in this repo
+
+## Open_Slides Companion Files
+
+If you are pairing this repo with `D:\Open_Slides`, use these companion files in this repository:
+
+- `OPEN_SLIDES_OPENCLAW_QUICKSTART.md` — teammate-facing setup guide for wiring `OpenClaw` to the `Open_Slides` PPTX workflow
+- `openclaw.open_slides.operator.example.json` — example `openclaw.json` for operating on `/mnt/d/Open_Slides`
+
+That companion flow assumes:
+
+- `OpenClaw` lives at `D:\OpenClaw`
+- `Open_Slides` lives at `D:\Open_Slides`
+- `Open_Slides` provides the `pptx-host` bundle and Windows-side PowerPoint bridge
+
+If you want a friendlier local operator entry instead of pasting a full `openclaw agent --json` command, use:
+
+- `D:\OpenClaw\scripts\invoke-openclaw-pptx.ps1`
+
+## Using OpenClaw With Open_Slides
+
+This is the shortest teammate path once both repositories are cloned.
+
+### 1. Keep The Two Repositories Side By Side
+
+Recommended local layout:
+
+- `D:\OpenClaw`
+- `D:\Open_Slides`
+
+### 2. Start The Windows PowerPoint Bridge
+
+Open a PowerShell window and leave this running:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\Open_Slides\scripts\start-pptx-host.ps1
+```
+
+### 3. Create A New PPTX Project
+
+Use the wrapper:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\OpenClaw\scripts\invoke-openclaw-pptx.ps1 "做一个 5 页的 keynote 风格研究工具 deck"
+```
+
+The wrapper prints a short summary and returns a tracked `project id`, for example:
+
+- `pptx-host-dbb4eabe`
+
+Short ids like `dbb4eabe` also work for continuation requests when the matching project exists.
+
+### 4. Put Source Files In The Project's `source_bundle`
+
+After the first run, put durable project material here:
+
+```text
+D:\Open_Slides\pptx.mcp\.pptx_mcp_state\<project_id>\source_bundle\
+```
+
+Good source files:
+
+- `brief.md`
+- `outline.md`
+- markdown notes
+- csv data
+- screenshots
+- reference decks
+- design references
+
+Safest files for automatic parsing today:
+
+- `.md`
+- `.markdown`
+- `.txt`
+- `.csv`
+
+### 5. Continue Improving The Same Deck
+
+Use the same wrapper and name the project explicitly:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\OpenClaw\scripts\invoke-openclaw-pptx.ps1 "请帮我继续修缮dbb4eabe这个ppt，资料都在 source_bundle 里，减少文字，加强层次，修掉标题和正文重叠"
+```
+
+### 6. Where Outputs Go
+
+For a project `pptx-host-dbb4eabe`, the important paths are:
+
+- final deck:
+  - `D:\Open_Slides\pptx.mcp\.pptx_mcp_state\pptx-host-dbb4eabe\exports\pptx-host-dbb4eabe.pptx`
+  - `D:\Open_Slides\pptx.mcp\.pptx_mcp_state\pptx-host-dbb4eabe\exports\pptx-host-dbb4eabe.pdf`
+- render review:
+  - `D:\Open_Slides\pptx.mcp\.pptx_mcp_state\pptx-host-dbb4eabe\renders\`
+  - `D:\Open_Slides\pptx.mcp\.pptx_mcp_state\pptx-host-dbb4eabe\renders\zoom_audit\`
+- project memory:
+  - `D:\Open_Slides\pptx.mcp\.pptx_mcp_state\pptx-host-dbb4eabe\requirements.md`
+  - `D:\Open_Slides\pptx.mcp\.pptx_mcp_state\pptx-host-dbb4eabe\failure_ledger.md`
+  - `D:\Open_Slides\pptx.mcp\.pptx_mcp_state\pptx-host-dbb4eabe\review_history.json`
+
+### 7. What The Wrapper Does
+
+The wrapper:
+
+- accepts short Chinese or English requests
+- resolves a short id like `dbb4eabe` to a tracked host project when possible
+- appends the latest human instruction to `requirements.md`
+- syncs project memory files
+- prints a short human-readable summary instead of raw JSON
+
+Examples:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\OpenClaw\scripts\invoke-openclaw-pptx.ps1 "做一个 5 页的 keynote 风格研究工具 deck"
+powershell -ExecutionPolicy Bypass -File D:\OpenClaw\scripts\invoke-openclaw-pptx.ps1 "请帮我继续修缮dbb4eabe这个ppt，减少文字，增强层次"
+```

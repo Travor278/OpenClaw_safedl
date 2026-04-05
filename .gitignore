@@ -12,6 +12,7 @@ temp/
 artifacts/
 output/
 outputs/
+tmp*/
 
 # Python caches
 __pycache__/
@@ -26,3 +27,13 @@ __pycache__/
 
 # Local editor metadata
 .idea/
+.vscode/
+.claude/
+
+# Local binary/demo assets
+*.pptx
+*.png
+
+# Local experiment and scratch areas
+motion_probe/
+work_edit/
